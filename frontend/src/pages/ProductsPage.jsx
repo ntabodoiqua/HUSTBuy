@@ -65,11 +65,9 @@ const ProductsPage = () => {
     categoryId: searchParams.get("categoryId") || undefined,
     storeId: searchParams.get("storeId") || undefined,
     brandId: searchParams.get("brandId") || undefined,
-    isActive: true,
     priceFrom: Number(searchParams.get("priceFrom")) || undefined,
     priceTo: Number(searchParams.get("priceTo")) || undefined,
-    stockFrom: Number(searchParams.get("stockFrom")) || undefined,
-    stockTo: Number(searchParams.get("stockTo")) || undefined,
+    inStockOnly: searchParams.get("inStockOnly") === "true" || false,
     ratingFrom: Number(searchParams.get("ratingFrom")) || undefined,
     ratingTo: Number(searchParams.get("ratingTo")) || undefined,
     sortBy: searchParams.get("sortBy") || "createdAt",
@@ -197,17 +195,15 @@ const ProductsPage = () => {
   };
 
   const handleFilterChange = (newFilters) => {
-    // Debounce for slider filters (price, stock, rating) to prevent API spam
+    // Debounce for slider filters (price, rating) to prevent API spam
     const isSliderFilter =
       newFilters.hasOwnProperty("priceFrom") ||
       newFilters.hasOwnProperty("priceTo") ||
-      newFilters.hasOwnProperty("stockFrom") ||
-      newFilters.hasOwnProperty("stockTo") ||
       newFilters.hasOwnProperty("ratingFrom") ||
       newFilters.hasOwnProperty("ratingTo");
 
     if (isSliderFilter) {
-      // Skip the useEffect fetch for slider changes
+      // Skip the useEffect fetch for slider changes temporarily
       skipFetchRef.current = true;
 
       // Clear existing timer
@@ -215,10 +211,11 @@ const ProductsPage = () => {
         clearTimeout(debounceTimerRef.current);
       }
 
-      // Set new timer - only fetch after 1000ms (1 second) of no changes
+      // Set new timer - trigger re-render after debounce to let useEffect fetch
       debounceTimerRef.current = setTimeout(() => {
         skipFetchRef.current = false;
-        fetchProducts();
+        // Force a state update to trigger useEffect with latest filters
+        setFilters((prev) => ({ ...prev }));
       }, 1000);
     }
 
@@ -232,11 +229,9 @@ const ProductsPage = () => {
       categoryId: undefined,
       storeId: undefined,
       brandId: undefined,
-      isActive: true,
       priceFrom: undefined,
       priceTo: undefined,
-      stockFrom: undefined,
-      stockTo: undefined,
+      inStockOnly: false,
       ratingFrom: undefined,
       ratingTo: undefined,
       sortBy: "createdAt",
